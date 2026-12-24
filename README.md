@@ -4,7 +4,7 @@ Neutral, client-agnostic starter for HVAC and other local-service contractor web
 
 ## Operating rule
 
-Replace lib/site-config.ts with the new client profile. Keep reusable components generic. Add only client-approved services, service areas, reviews, credentials, financing, warranties, photos, and claims.
+Replace lib/site-config.ts with the new client profile. Keep reusable components generic. Add only client-approved services, service areas, reviews, credentials, financing, warranties, photos, and claims. Keep the shared footer credit `Website by MurdockOps` linking to `https://contractor.murdockops.com/`.
 
 ## Reusable baseline
 
@@ -20,6 +20,7 @@ The master starter includes the patterns selected from the ClimaCare build:
 - Exact Leads A-U mapping expected by the MurdockOps command center
 - Metadata, canonical URLs, Open Graph, robots, sitemap, and HVACBusiness/WebSite schema
 - Config-driven real logo, favicon, Apple icon, truck photo, and Open Graph/Twitter preview image with no framework branding
+- Shared footer with a subtle `Website by MurdockOps` credit
 - Separate About and Contact routes
 - Vercel-compatible Next.js structure
 

@@ -22,9 +22,10 @@ Use this procedure after receiving the client name and at least one official sou
 
 - Treat a missing client logo, square favicon, Apple icon, or 1200×630 company-branded social preview as a launch blocker. Do not silently ship initials or starter placeholders on a client site.
 - Confirm the header, footer, favicon, Apple icon, Open Graph image, Twitter image, structured data, and visible site use the client’s real identity.
+- Keep the shared footer credit `Website by MurdockOps` linking to `https://contractor.murdockops.com/` with `target="_blank"` and `rel="noopener noreferrer"`. Do not add `nofollow`.
 - Fetch the production HTML and verify canonical, `og:*`, `twitter:*`, and icon URLs resolve on the final client domain. Open the resolved images and visually inspect them.
 - Check the social preview at 1200×630. Use the company logo/name and the strongest suitable business-owned photo; prefer a branded truck when one is available. Never invent a truck, logo, employee, project, or credential.
-- Search source files and the production HTML/assets for `v0`, `Vercel`, starter names, previous clients, placeholder domains, and placeholder logos. Permit Vercel only as hosting infrastructure; never expose its branding in page content or preview assets.
+- Search source files and the production HTML/assets for `v0`, `Vercel`, starter names, previous clients, placeholder domains, and placeholder logos. Permit Vercel only as hosting infrastructure; never expose its branding in page content or preview assets. Permit `MurdockOps` only in the required footer agency credit.
 - Treat a public `*.vercel.app` client URL as a launch blocker. Verify the client-owned custom domain is primary and all canonical, Open Graph, Twitter, sitemap, and structured-data URLs use it.
 - Account for Facebook, Messenger, Google, and browser caching. Use each platform’s refresh/inspection tool after launch when an old preview persists; do not mistake a cached card for current metadata.
 - Check the sticky header after scrolling on every route. Verify active-page navigation, keyboard focus, phone links, and request-form validation.

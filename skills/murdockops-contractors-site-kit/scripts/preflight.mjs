@@ -97,7 +97,7 @@ async function checkAsset(name, publicPath, rule) {
 const requiredFiles = [
   "app/layout.tsx", "app/page.tsx", "app/icon/route.tsx", "app/apple-icon/route.tsx",
   "app/opengraph-image/route.tsx", "app/robots.ts", "app/sitemap.ts", "app/api/leads/route.ts",
-  "components/site-header.tsx", "components/site-brand.tsx", "components/quote-form.tsx",
+  "components/site-header.tsx", "components/site-brand.tsx", "components/site-footer.tsx", "components/quote-form.tsx",
   "lib/site-config.ts",
 ]
 
@@ -105,10 +105,16 @@ for (const file of requiredFiles) {
   if (!(await exists(join(project, file)))) fail(`Required file is missing: ${file}`)
 }
 
+const agencyCreditUrl = "https://contractor.murdockops.com/"
+const agencyCreditLabel = "Website by MurdockOps"
+const withoutAgencyCredit = source => source.replaceAll(agencyCreditUrl, "").replaceAll(agencyCreditLabel, "")
+
 const configPath = join(project, "lib/site-config.ts")
 const config = await text(configPath)
 const layout = await text(join(project, "app/layout.tsx"))
 const leadRoute = await text(join(project, "app/api/leads/route.ts"))
+const footerPath = join(project, "components/site-footer.tsx")
+const footer = await exists(footerPath) ? await text(footerPath) : ""
 const packageJson = JSON.parse(await text(join(project, "package.json")))
 const name = extractString(config, "name")
 const phone = extractString(config, "phone")
@@ -124,6 +130,14 @@ for (const marker of ["openGraph", "twitter", "alternates", "icons", "HVACBusine
 if (!leadRoute.includes("!A:U") || !leadRoute.includes("insertDataOption: \"INSERT_ROWS\"")) {
   fail("Lead append must target A:U and insert a new row.")
 } else pass("Lead append targets A:U with INSERT_ROWS.")
+
+if (!footer.includes(agencyCreditUrl) || !footer.includes(agencyCreditLabel)) {
+  fail("Site footer must include the Website by MurdockOps credit link.")
+} else if (!footer.includes('target="_blank"') || !footer.includes('rel="noopener noreferrer"')) {
+  fail("Footer agency credit must open in a new tab with rel=\"noopener noreferrer\".")
+} else if (/\bnofollow\b/i.test(footer)) {
+  fail("Footer agency credit must not use nofollow.")
+} else pass("Footer includes the Website by MurdockOps credit.")
 
 const secretRules = [
   ["private key", /-----BEGIN (?:RSA )?PRIVATE KEY-----/],
@@ -157,7 +171,7 @@ if (mode === "template") {
   const clientSurfaceFiles = (await walk(join(project, "app"))).concat(await walk(join(project, "components")), [configPath])
   const forbidden = [/\bv0\b/i, /Vercel/i, /MurdockOps/i, /Your Contractor/i]
   for (const path of clientSurfaceFiles) {
-    const source = await text(path)
+    const source = withoutAgencyCredit(await text(path))
     for (const pattern of forbidden) {
       if (pattern.test(source)) fail(`Client-facing source contains forbidden branding (${pattern}) in ${relative(project, path)}.`)
     }
@@ -170,7 +184,8 @@ if (productionUrl) {
     const response = await fetch(productionUrl + route, { redirect: "follow" })
     if (!response.ok) { fail(`Production route ${route} returned ${response.status}.`); continue }
     const html = await response.text()
-    if (mode === "client" && /(?:\bv0\b|Vercel|MurdockOps|Your Contractor)/i.test(html)) fail(`Production route ${route} exposes forbidden branding.`)
+    if (mode === "client" && /(?:\bv0\b|Vercel|MurdockOps|Your Contractor)/i.test(withoutAgencyCredit(html))) fail(`Production route ${route} exposes forbidden branding.`)
+    if (!html.includes(agencyCreditUrl) || !html.includes(agencyCreditLabel)) fail(`Production route ${route} is missing the Website by MurdockOps footer credit.`)
     if (route === "/") {
       if (!html.includes('rel="canonical"')) fail("Production homepage is missing a canonical URL.")
       if (!html.includes('property="og:image"')) fail("Production homepage is missing og:image.")

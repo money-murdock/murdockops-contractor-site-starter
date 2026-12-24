@@ -325,6 +325,11 @@ svg {
   .footer-grid {
     gap: 22px;
   }
+
+  .footer-bottom {
+    margin-top: 22px;
+    padding-top: 16px;
+  }
 }
 
 @media (max-width: 360px) {
